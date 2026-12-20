@@ -49,7 +49,7 @@ async function refresh() {
     throw Error('Wrong app version')
   title.textContent = 'Версия ' + version + ' готова'
   detail.textContent =
-    'Сборка ' + build + ' · Номер версии виден под «Корзиной».'
+    'Сборка ' + build + ' · Номер версии виден внизу боковой панели.'
   link.textContent = 'Открыть Quiet Notes'
   link.href = app
   link.hidden = false
