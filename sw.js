@@ -1,15 +1,35 @@
 // Each project on a github.io host may have its own offline application.
 const scope = self.registration.scope
 const prefix = 'quiet-notes:' + scope
-const cacheName = prefix + "27f22648f616cf22"
-const files = ["index.html","register.js","manifest.webmanifest","icon-192.png","icon-512.png","assets/index-3BaEggz7.js","assets/index-Cf9KIUw5.css"].map((name) => new URL(name, scope).href)
+const cacheName = prefix + "3e35b31520804207"
+const release = {"version":"0.1.2","build":"9bc96519"}
+const files = ["index.html","register.js","manifest.webmanifest","icon-192.png","icon-512.png","assets/index-C_MDdFOW.css","assets/index-DmCeMilv.js"].map((name) => new URL(name, scope).href)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(cacheName)
-      .then((cache) =>
-        cache.addAll(files.map((url) => new Request(url, { cache: 'reload' }))),
-      ),
+    (async () => {
+      // Never pair an older HTML response from the CDN with new hashed assets.
+      const cache = await caches.open(cacheName)
+      const index = new URL('index.html', scope).href
+      const shell = await fetch(index + '?v=' + release.build, {
+        cache: 'no-store',
+      })
+      if (
+        !shell.ok ||
+        !(await shell.clone().text()).includes(
+          'name="quiet-build" content="' + release.build + '"',
+        )
+      )
+        throw Error('Inconsistent app shell')
+      await cache.addAll(
+        files
+          .filter((url) => url !== index)
+          .map(
+            (url) =>
+              new Request(url + '?v=' + release.build, { cache: 'reload' }),
+          ),
+      )
+      await cache.put(index, shell)
+    })(),
   )
 })
 self.addEventListener('activate', (event) => {
@@ -35,12 +55,16 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches
       .open(cacheName)
-      .then(async (cache) => (await cache.match(key)) ?? fetch(event.request)),
+      .then(
+        async (cache) =>
+          (await cache.match(key, { ignoreSearch: true })) ??
+          fetch(event.request),
+      ),
   )
 })
 
 // Activate only when the user chooses to update after saving their edits.
 self.addEventListener('message', (event) => {
-  if (event.data === 'quiet:version') event.ports[0]?.postMessage({"version":"0.1.1","build":"3f978e13"})
+  if (event.data === 'quiet:version') event.ports[0]?.postMessage(release)
   if (event.data === 'quiet:activate') event.waitUntil(self.skipWaiting())
 })
