@@ -1,9 +1,9 @@
 // Each project on a github.io host may have its own offline application.
 const scope = self.registration.scope
 const prefix = 'quiet-notes:' + scope
-const cacheName = prefix + "40fd07741820afce"
-const release = {"version":"0.3.0","build":"7e18a467"}
-const files = ["index.html","register.js","manifest.webmanifest","icon-192.png","icon-512.png","assets/index-BtrjOoA6.css","assets/index-Db4JzwYz.js"].map((name) => new URL(name, scope).href)
+const cacheName = prefix + "29e31dffccd9a763"
+const release = {"version":"0.3.1","build":"39ca9747"}
+const files = ["index.html","register.js","manifest.webmanifest","icon-192.png","icon-512.png","assets/index-74PcAaVg.js","assets/index-BgSPBIQl.css"].map((name) => new URL(name, scope).href)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
